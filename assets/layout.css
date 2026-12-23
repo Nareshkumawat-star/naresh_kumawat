@@ -1,5 +1,5 @@
 /* Keep the Framer slider variants aligned to one description per slide. */
-.framer-dIArv .framer-fkodsw { gap:0; height:56px }
+.framer-dIArv .framer-fkodsw { gap:0; min-height:56px; height:auto }
 .framer-dIArv .framer-fkodsw .framer-x6rwv5 { height:100%; min-height:100%; align-items:flex-start }
 .framer-LAihq .framer-nrymqv, .framer-ojRz4 .framer-mqxjjs {
   flex-direction:column;align-items:flex-start;gap:24px
@@ -29,6 +29,8 @@ a[href$="/blog"],a[href^="/blog/"],div[class$="-container"]:has(> div > a[href$=
  .framer-vhmnju-container li > div {width:38px!important;height:34px!important}
  .framer-r012tx .framer-xvvol0 {width:82px;height:54px}
  .framer-LAihq .framer-f619q0 {gap:12px}
+ .framer-10b889t p {font-size:clamp(24px,7vw,32px)!important}
+ .framer-uzdw4a {column-count:1!important;text-indent:0!important}
 }
 .framer-lt85s6 > :first-child,.framer-72j0cc { display:none!important }
 .framer-10b889t p {font-size:36px!important}
@@ -39,9 +41,13 @@ a[href$="/blog"],a[href^="/blog/"],div[class$="-container"]:has(> div > a[href$=
 
 
 /* Fit "Built with" on one line while preserving Framer's animated words. */
-.framer-LAihq .framer-rawwrt, footer .framer-7s55sj {
+.framer-LAihq .framer-rawwrt {
   font-size:56px;
-  width:4.25em; max-width:4.25em; flex:none;
+  width:4.25em; max-width:calc(100vw - 32px); flex:none;
+}
+footer .framer-7s55sj {
+  font-size:56px;
+  width:auto; max-width:100%; flex:none;
 }
 .framer-LAihq .framer-rawwrt h1, footer .framer-7s55sj h3 {
   font-size:inherit!important; line-height:1!important;
@@ -50,15 +56,16 @@ a[href$="/blog"],a[href^="/blog/"],div[class$="-container"]:has(> div > a[href$=
 }
 .framer-LAihq .framer-rawwrt h1 {white-space:normal!important}
 footer .framer-7s55sj h3 {
-  white-space:pre!important;
+  white-space:pre-line!important;
   background:linear-gradient(#462017 50%,#0a0a0a 50%);
   background-clip:text; -webkit-text-fill-color:transparent;
 }
 @media(max-width:809px) {
   .framer-LAihq .framer-rawwrt, footer .framer-7s55sj {
-    font-size:min(11vw,40px);
+    font-size:min(10.5vw,40px);
   }
   .framer-LAihq .framer-rawwrt {left:auto;right:16px}
+  footer .framer-7s55sj {width:100%;max-width:100%}
 }
 
 /* Name each icon inside its original moving track. */
@@ -139,8 +146,47 @@ main .framer-1v28xg2, .framer-LAihq section.framer-1v28xg2 {
   line-height:inherit!important;
   letter-spacing:inherit!important;
 }
-html:has(.framer-1v28xg2),body:has(.framer-1v28xg2) {overflow-x:clip}
+html,body {overflow-x:clip;max-width:100%}
 @media(max-height:540px) and (min-width:541px){
   .framer-LAihq section.framer-1v28xg2 {padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
   .framer-1v28xg2 .framer-1isjmtt-container {top:13%;bottom:21%}
+}
+
+/* Prevent horizontal overflow and mid-word character splits across all pages and devices. */
+.framer-4evbn1,
+.framer-mulieg,
+.framer-1k8qon6,
+.framer-1lbekmg,
+.framer-1livkuv,
+.framer-19iqtyf,
+.framer-1rw41zr {
+  white-space:normal!important;
+  overflow-wrap:break-word;
+  max-width:100%;
+}
+.framer-styles-preset-17mjxdb,
+.framer-styles-preset-1il7vd7 {
+  max-width:100%;
+  word-break:normal;
+  overflow-wrap:break-word;
+}
+@media(max-width:1199px){
+  .framer-styles-preset-17mjxdb:not(.rich-text-wrapper),
+  .framer-styles-preset-17mjxdb.rich-text-wrapper h1 {
+    font-size:clamp(48px,10vw,100px)!important;
+  }
+  .framer-styles-preset-1il7vd7:not(.rich-text-wrapper),
+  .framer-styles-preset-1il7vd7.rich-text-wrapper h2 {
+    font-size:clamp(40px,9vw,88px)!important;
+  }
+}
+@media(max-width:809px){
+  .framer-styles-preset-17mjxdb:not(.rich-text-wrapper),
+  .framer-styles-preset-17mjxdb.rich-text-wrapper h1 {
+    font-size:clamp(34px,10.5vw,64px)!important;
+  }
+  .framer-styles-preset-1il7vd7:not(.rich-text-wrapper),
+  .framer-styles-preset-1il7vd7.rich-text-wrapper h2 {
+    font-size:clamp(30px,10.5vw,60px)!important;
+  }
 }

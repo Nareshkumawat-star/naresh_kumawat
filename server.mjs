@@ -26,7 +26,8 @@ async function render(file, module) {
     'Available for project':p.availability, 'EARLY FEB 2025':p.availableFrom,
     'Beyond Visuals.':p.headline[0], 'Built with Vision.':p.headline[1],
     'We build brands, websites, and digital experiences':p.introduction[0],
-    'with intention, clarity, and care.':p.introduction[1], 'Nakula':p.studio,
+    'with intention, clarity, and care.':p.introduction[1],
+    'with intention, clarity and care.':p.introduction[1], 'Nakula':p.studio,
     'https://cal.com':p.booking, 'https://instagram.com':p.social.instagram,
     'https://www.linkedin.com/company/velox-themes/':p.social.linkedin,
     'https://x.com/VeloxThemes':p.social.x,'https://www.behance.net/veloxthemes':p.social.behance,
@@ -34,7 +35,7 @@ async function render(file, module) {
     'https://framerusercontent.com/images/fByRJnifHpxJBPPalEfESi6BrE.png':p.lightWordmark,
     [templateHeroVideo]:p.heroVideo,
     '123 Market Street,':p.address[0], 'Suite 400':p.address[1], 'Los Angeles, CA 90001':p.address[2],
-    'Monday - Friday':p.officeDays, '9:00 AM – 6:00 PM':p.officeHours, '(GMT+7)':p.timeZoneLabel,
+    'Monday - Friday':p.officeDays, '9:00 AM – 6:00 PM (GMT+7)':p.officeHours, '(GMT+7)':p.timeZoneLabel,
     ...projectTextMappings(p.projects), ...p.contentOverrides
   };
   const replacements = new Map(Object.entries(manifest));
@@ -76,12 +77,13 @@ async function saveForm(req,res) {
   if (!['contact','newsletter','waitlist'].includes(data.kind) || typeof data.fields !== 'object' || !data.fields || !Object.values(data.fields).every(v=>typeof v==='string') || !Object.values(data.fields).some(v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))) {
     res.writeHead(400).end(); return;
   }
-  await mkdir('private',{recursive:true});
-  await appendFile('private/submissions.jsonl', JSON.stringify({time:new Date().toISOString(),...data})+'\n');
+  const dir = process.env.VERCEL ? '/tmp' : 'private';
+  await mkdir(dir,{recursive:true});
+  await appendFile(path.join(dir,'submissions.jsonl'), JSON.stringify({time:new Date().toISOString(),...data})+'\n');
   res.writeHead(204).end();
 }
 
-http.createServer(async (req,res)=>{
+export default async function handler(req,res){
   try {
     const route = decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/\/$/,'');
     if (route.includes('..') || route.includes('\\')) {res.writeHead(400).end(); return;}
@@ -139,7 +141,11 @@ http.createServer(async (req,res)=>{
     res.writeHead(error.code==='ENOENT'?404:error instanceof SyntaxError?400:500).end();
     console.error(error.message);
   }
-}).listen(Number(process.env.PORT || 4173),'127.0.0.1',()=>console.log('Portfolio ready on http://localhost:'+(process.env.PORT || 4173)));
+}
+
+if (!process.env.VERCEL && path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
+  http.createServer(handler).listen(Number(process.env.PORT || 4173),'127.0.0.1',()=>console.log('Portfolio ready on http://localhost:'+(process.env.PORT || 4173)));
+}
 
 
 

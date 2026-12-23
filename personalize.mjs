@@ -23,6 +23,7 @@ export function personalize(raw, config, module, file) {
     .replace('wYs1ULvuB:`%`','wYs1ULvuB:`+`').replace('wYs1ULvuB:`M`','wYs1ULvuB:``')
     .replace('id:`lmlpl1WGt`,layoutId:`lmlpl1WGt`,LyURpMDoC:!0,qabb3EoZI:0','id:`lmlpl1WGt`,layoutId:`lmlpl1WGt`,LyURpMDoC:!0,qabb3EoZI:490')
     .replace('children:`Built with Vision.`})}),className:`framer-pd514a`','children:`DEVELOPMENT.`})}),className:`framer-pd514a`')
+    .replace('children:`origins`','children:`Education`')
     .replaceAll('wwqV83DVb:`2024`','wwqV83DVb:`2025`')
     .replaceAll('children:`4.9`','children:`2★`').replaceAll('children:`/5`','children:``')
     .replaceAll('300+ Reviews on','Competitive programming on').replaceAll(' Clutch`',' CodeChef`')
