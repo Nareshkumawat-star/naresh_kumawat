@@ -9,6 +9,7 @@ import { projectTextMappings } from './project-content.mjs';
 process.chdir(path.dirname(fileURLToPath(import.meta.url)));
 const media = JSON.parse(await readFile('assets/portfolio-media.json','utf8'));
 const runtimeBase = 'https://framerusercontent.com/sites/1hchhNnX2dT5MQl5SgwDTZ/';
+const templateHeroVideo = 'https://framerusercontent.com/assets/Qc6dhglAiYjaI04EEF5RsqHBU.mp4';
 const mime = { '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.avif':'image/avif', '.svg':'image/svg+xml', '.gif':'image/gif', '.mp4':'video/mp4', '.webm':'video/webm', '.woff2':'font/woff2', '.woff':'font/woff', '.css':'text/css', '.js':'text/javascript', '.json':'application/json' };
 const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const xml = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -31,12 +32,20 @@ async function render(file, module) {
     'https://x.com/VeloxThemes':p.social.x,'https://www.behance.net/veloxthemes':p.social.behance,
     'https://framerusercontent.com/images/CQA5T3Vhi3GK8vZJPeYCoOXi1k.png':p.wordmark,
     'https://framerusercontent.com/images/fByRJnifHpxJBPPalEfESi6BrE.png':p.lightWordmark,
-    'https://framerusercontent.com/assets/Qc6dhglAiYjaI04EEF5RsqHBU.mp4':p.heroVideo,
+    [templateHeroVideo]:p.heroVideo,
     '123 Market Street,':p.address[0], 'Suite 400':p.address[1], 'Los Angeles, CA 90001':p.address[2],
     'Monday - Friday':p.officeDays, '9:00 AM – 6:00 PM':p.officeHours, '(GMT+7)':p.timeZoneLabel,
     ...projectTextMappings(p.projects), ...p.contentOverrides
   };
   const replacements = new Map(Object.entries(manifest));
+  // Keep the same closed-eye frame while Framer loads and switches from Pause to Play.
+  if (p.heroPoster) {
+    if (module) {
+      replacements.set('srcFile:`'+templateHeroVideo+'`', 'poster:`'+literal(p.heroPoster)+'`,srcFile:`'+literal(p.heroVideo)+'`');
+    } else {
+      replacements.set('<video src="'+templateHeroVideo+'"', '<video poster="'+xml(p.heroPoster)+'" src="'+xml(p.heroVideo)+'"');
+    }
+  }
   replacements.set(runtimeBase,'/runtime/');
   for (const name of ['searchIndex-0qAMnupHeozD.json','searchIndex-H9w7vk1c7EBR.json']) {
     replacements.set(runtimeBase+name,'/assets/'+name);

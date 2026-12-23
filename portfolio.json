@@ -196,7 +196,8 @@
     "Beyond Visuals. Built with Vision.": "Beyond\nVisuals.\nBuilt with\nVision."
   },
   "lightWordmark": "/assets/naresh-light.svg",
-  "heroVideo": "https://framerusercontent.com/assets/Qc6dhglAiYjaI04EEF5RsqHBU.mp4",
+  "heroVideo": "/assets/amber-eye.mp4",
+  "heroPoster": "/assets/amber-eye-closed.webp",
   "address": [
     "Jawaharlal Nehru",
     "University",
@@ -302,6 +303,5 @@
         "Networking labs"
       ]
     }
-  },
-  "portrait": "/assets/amber-eye.png"
+  }
 }

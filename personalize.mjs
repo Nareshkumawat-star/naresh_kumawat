@@ -1,7 +1,6 @@
 const services = {Website:"Development",Branding:"Engineering",Copywriting:"Collaboration",Logo:"GitHub"};
 // Keep the published motion wrappers and their variants. Only swap their media and data.
 export function personalize(raw, config, module, file) {
-  const portrait = JSON.stringify(config.portrait);
   if (!module) {
     const project = config.projects[file?.match(/^pages\/works\/(\w+)\.html$/)?.[1]];
     if (project) {
@@ -14,14 +13,9 @@ export function personalize(raw, config, module, file) {
     // The initial HTML stores the hero headline one word per span.
     return raw.replace(/<h1 [^>]*data-styles-preset="Qexay1Q8Q">.*?<\/h1>/g, heading =>
       heading.replace(/>Beyond<\/span> <span [^>]*>Visuals\./,'>Beyond Visuals.')
-        .replace(/>Built<\/span> <span [^>]*>with<\/span> <span [^>]*>Vision\./,'>Built with Vision.'))
-      .replace(/<video src="[^"]*Qc6dhgl[^"]*"[^>]*><\/video>/g,
-      '<img class="eye-portrait" alt="" src='+portrait+'>')
-      .replace('<head>', '<head><style>.eye-portrait{height:100%;width:100%;display:block;object-fit:cover;object-position:50% 50%}</style>')
+        .replace(/>Built<\/span> <span [^>]*>with<\/span> <span [^>]*>Vision\./,'>Built with Vision.'));
   }
   return projectDetails(raw,config.projects)
-    .replace(/y\(Ut,\{backgroundColor:[^{}]+Qc6dhgl[^{}]+style:\{[^}]+\}[^}]*?Ss\(\{dfPbpe5T9:\{playing:!0\}\},p,_\)\}\)/g,
-      'y("img",{className:"eye-portrait",alt:"",src:'+portrait+'})')
     .replace('hKNDM8y0W:10,id:`lmlpl1WGt`','hKNDM8y0W:500,id:`lmlpl1WGt`')
     .replace('hKNDM8y0W:99,id:`tGSYfnLdg`','hKNDM8y0W:6,id:`tGSYfnLdg`')
     .replace('qabb3EoZI:70,','qabb3EoZI:0,')

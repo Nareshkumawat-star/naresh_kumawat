@@ -110,6 +110,10 @@ main .framer-1v28xg2, .framer-LAihq section.framer-1v28xg2 {
   }
   .framer-1v28xg2 .framer-1352ir2 p {font-size:min(5.4vw,3.8dvh,22px)!important}
 }
+/* Give the headline two lines above the eye on shorter mobile screens. */
+@media (max-width:809px) and (min-aspect-ratio:1/2) {
+  .framer-1v28xg2 .framer-rawwrt {left:16px;width:auto;max-width:none}
+}
 @media(max-height:540px) {
   .framer-LAihq section.framer-1v28xg2 {padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
   .framer-LAihq .framer-1v28xg2 .framer-1whmhg {
@@ -138,4 +142,5 @@ main .framer-1v28xg2, .framer-LAihq section.framer-1v28xg2 {
 html:has(.framer-1v28xg2),body:has(.framer-1v28xg2) {overflow-x:clip}
 @media(max-height:540px) and (min-width:541px){
   .framer-LAihq section.framer-1v28xg2 {padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+  .framer-1v28xg2 .framer-1isjmtt-container {top:13%;bottom:21%}
 }
