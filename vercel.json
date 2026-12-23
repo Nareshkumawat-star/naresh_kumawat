@@ -2,7 +2,7 @@
   "version": 2,
   "functions": {
     "api/index.mjs": {
-      "includeFiles": "{index.html,pages/**,runtime/**,assets/**,portfolio.json,forms.js}"
+      "includeFiles": "{index.html,pages/**,runtime/**,assets/**,portfolio.json,forms.js,sitemap.xml,robots.txt}"
     }
   },
   "rewrites": [
