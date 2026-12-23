@@ -1,13 +1,19 @@
 import { personalize } from './personalize.mjs';
+import { applySeo } from './seo.mjs';
 import http from 'node:http';
 import { readFile, appendFile, mkdir, stat } from 'node:fs/promises';
-import { createReadStream } from 'node:fs';
+import { createReadStream, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { projectTextMappings } from './project-content.mjs';
 
-process.chdir(path.dirname(fileURLToPath(import.meta.url)));
-const media = JSON.parse(await readFile('assets/portfolio-media.json','utf8'));
+const here = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = [here, path.resolve(here, '..'), process.cwd()].find(dir =>
+  existsSync(path.join(dir, 'portfolio.json'))
+) || here;
+const fromRoot = file => path.join(rootDir, file);
+let mediaPromise;
+const getMedia = () => (mediaPromise ??= readFile(fromRoot('assets/portfolio-media.json'), 'utf8').then(JSON.parse));
 const runtimeBase = 'https://framerusercontent.com/sites/1hchhNnX2dT5MQl5SgwDTZ/';
 const templateHeroVideo = 'https://framerusercontent.com/assets/Qc6dhglAiYjaI04EEF5RsqHBU.mp4';
 const mime = { '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.avif':'image/avif', '.svg':'image/svg+xml', '.gif':'image/gif', '.mp4':'video/mp4', '.webm':'video/webm', '.woff2':'font/woff2', '.woff':'font/woff', '.css':'text/css', '.js':'text/javascript', '.json':'application/json' };
@@ -15,10 +21,10 @@ const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const xml = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const literal = value => JSON.stringify(value).slice(1,-1).replaceAll('`','\\`').replaceAll('${','\\${').replaceAll('<','\\u003c');
 
-async function render(file, module) {
+async function render(file, module, route = '') {
   const [raw, config, manifest] = await Promise.all([
-    readFile(file, 'utf8'), readFile('portfolio.json','utf8').then(JSON.parse),
-    readFile('assets/manifest.json','utf8').then(JSON.parse).catch(() => ({}))
+    readFile(fromRoot(file), 'utf8'), readFile(fromRoot('portfolio.json'),'utf8').then(JSON.parse),
+    readFile(fromRoot('assets/manifest.json'),'utf8').then(JSON.parse).catch(() => ({}))
   ]);
   const p = config;
   const mappings = {
@@ -63,7 +69,7 @@ async function render(file, module) {
   }
   if (module) output = output.replaceAll('location:`Asia/Jakarta`','location:`'+literal(p.timeZone)+'`');
   if (!module) output = output.replace(/<script[^>]*src="https:\/\/events\.framer\.com[^"]*"[^>]*><\/script>/g,'').replace('<head>','<head><script src="/forms.js"></script>');
-  if (!module) output = output.replace("</head>", '<link rel="stylesheet" href="/assets/layout.css"></head>');
+  if (!module) output = applySeo(output.replace("</head>", '<link rel="stylesheet" href="/assets/layout.css"></head>'), route, p);
   return output;
 }
 
@@ -77,7 +83,7 @@ async function saveForm(req,res) {
   if (!['contact','newsletter','waitlist'].includes(data.kind) || typeof data.fields !== 'object' || !data.fields || !Object.values(data.fields).every(v=>typeof v==='string') || !Object.values(data.fields).some(v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))) {
     res.writeHead(400).end(); return;
   }
-  const dir = process.env.VERCEL ? '/tmp' : 'private';
+  const dir = process.env.VERCEL ? '/tmp' : fromRoot('private');
   await mkdir(dir,{recursive:true});
   await appendFile(path.join(dir,'submissions.jsonl'), JSON.stringify({time:new Date().toISOString(),...data})+'\n');
   res.writeHead(204).end();
@@ -89,13 +95,31 @@ export default async function handler(req,res){
     if (route.includes('..') || route.includes('\\')) {res.writeHead(400).end(); return;}
     if (req.method==='POST' && route==='/api/forms') {await saveForm(req,res); return;}
     if (!['GET','HEAD'].includes(req.method)) {res.writeHead(405).end(); return;}
+    if (route === '/sitemap.xml' || route === '/robots.txt') {
+      const staticFile = fromRoot(route.slice(1));
+      const body = await readFile(staticFile, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': route.endsWith('.xml') ? 'application/xml; charset=utf-8' : 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600'
+      });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
+    if (route === '/favicon.ico') {
+      const icon = await readFile(fromRoot('assets/naresh-dark.svg'));
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' });
+      res.end(req.method === 'HEAD' ? undefined : icon);
+      return;
+    }
     if (route.startsWith('/assets/') || route==='/forms.js') {
+      const media = await getMedia();
       const file = (media[route] ?? route).slice(1);
-      const info = await stat(file);
+      const filePath = fromRoot(file);
+      const info = await stat(filePath);
       if (!info.isFile()) {res.writeHead(404).end(); return;}
       const ranges = new URL(req.url,'http://localhost').searchParams.get('range');
       if (file.startsWith('assets/cms/') && ranges !== null) {
-        const bytes = await readFile(file);
+        const bytes = await readFile(filePath);
         const parts = [];
         let total = 0;
         for (const range of ranges.split(',')) {
@@ -110,7 +134,7 @@ export default async function handler(req,res){
         res.end(req.method==='HEAD' ? undefined : Buffer.concat(parts));
         return;
       }
-      const headers = {'Content-Type':mime[path.extname(file)] || 'application/octet-stream','Accept-Ranges':'bytes'};
+      const headers = {'Content-Type':mime[path.extname(file)] || 'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'public, max-age=86400'};
       let start = 0;
       let end = info.size - 1;
       if (req.headers.range) {
@@ -122,7 +146,7 @@ export default async function handler(req,res){
         headers['Content-Range'] = 'bytes '+start+'-'+end+'/'+info.size;
       }
       res.writeHead(req.headers.range ? 206 : 200,{...headers,'Content-Length':end-start+1});
-      if (req.method==='HEAD' || !info.size) res.end(); else createReadStream(file,{start,end}).pipe(res);
+      if (req.method==='HEAD' || !info.size) res.end(); else createReadStream(filePath,{start,end}).pipe(res);
       return;
     }
     if (route === '/blog' || route.startsWith('/blog/')) {res.writeHead(302,{Location:'/'}).end(); return;}
@@ -130,16 +154,19 @@ export default async function handler(req,res){
     const file = module ? route.slice(1) : route ? 'pages'+route+'.html' : 'index.html';
     let status = route==='/404' ? 404 : 200;
     let content;
-    try { content = await render(file,module); }
+    try { content = await render(file,module,route); }
     catch(error) {
       if(error.code!=='ENOENT') throw error;
-      status=404; content = module ? '' : await render('pages/404.html',false);
+      status=404; content = module ? '' : await render('pages/404.html',false,'/404');
     }
-    res.writeHead(status,{'Content-Type':module?'text/javascript; charset=utf-8':'text/html; charset=utf-8'});
+    const headers = {'Content-Type':module?'text/javascript; charset=utf-8':'text/html; charset=utf-8'};
+    if (module) headers['Cache-Control'] = 'public, max-age=86400';
+    res.writeHead(status, headers);
     res.end(req.method==='HEAD' ? undefined : content);
   } catch(error) {
-    res.writeHead(error.code==='ENOENT'?404:error instanceof SyntaxError?400:500).end();
-    console.error(error.message);
+    if (!res.headersSent) res.writeHead(error.code==='ENOENT'?404:error instanceof SyntaxError?400:500);
+    res.end();
+    console.error(error);
   }
 }
 
