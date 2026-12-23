@@ -1,0 +1,130 @@
+import http from 'node:http';
+import { readFile, appendFile, mkdir, stat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { projectTextMappings } from './project-content.mjs';
+
+process.chdir(path.dirname(fileURLToPath(import.meta.url)));
+const runtimeBase = 'https://framerusercontent.com/sites/1hchhNnX2dT5MQl5SgwDTZ/';
+const mime = { '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.avif':'image/avif', '.svg':'image/svg+xml', '.gif':'image/gif', '.mp4':'video/mp4', '.webm':'video/webm', '.woff2':'font/woff2', '.woff':'font/woff', '.css':'text/css', '.js':'text/javascript', '.json':'application/json' };
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const xml = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const literal = value => JSON.stringify(value).slice(1,-1).replaceAll('`','\\`').replaceAll('${','\\${').replaceAll('<','\\u003c');
+
+async function render(file, module) {
+  const [raw, config, manifest] = await Promise.all([
+    readFile(file, 'utf8'), readFile('template-portfolio.json','utf8').then(JSON.parse),
+    readFile('assets/manifest.json','utf8').then(JSON.parse).catch(() => ({}))
+  ]);
+  const p = config;
+  const mappings = {
+    'hello@nakula.com':p.email, '+12345678':p.phone, '+12 345678':p.phoneLabel,
+    'Available for project':p.availability, 'EARLY FEB 2025':p.availableFrom,
+    'Beyond Visuals.':p.headline[0], 'Built with Vision.':p.headline[1],
+    'We build brands, websites, and digital experiences':p.introduction[0],
+    'with intention, clarity, and care.':p.introduction[1], 'Nakula':p.studio,
+    'https://cal.com':p.booking, 'https://instagram.com':p.social.instagram,
+    'https://www.linkedin.com/company/velox-themes/':p.social.linkedin,
+    'https://x.com/VeloxThemes':p.social.x,'https://www.behance.net/veloxthemes':p.social.behance,
+    'https://framerusercontent.com/images/CQA5T3Vhi3GK8vZJPeYCoOXi1k.png':p.wordmark,
+    'https://framerusercontent.com/images/fByRJnifHpxJBPPalEfESi6BrE.png':p.lightWordmark,
+    'https://framerusercontent.com/assets/Qc6dhglAiYjaI04EEF5RsqHBU.mp4':p.heroVideo,
+    '123 Market Street,':p.address[0], 'Suite 400':p.address[1], 'Los Angeles, CA 90001':p.address[2],
+    'Monday - Friday':p.officeDays, '9:00 AM – 6:00 PM':p.officeHours, '(GMT+7)':p.timeZoneLabel,
+    ...projectTextMappings(p.projects), ...p.contentOverrides
+  };
+  const replacements = new Map(Object.entries(manifest));
+  replacements.set(runtimeBase,'/runtime/');
+  for (const name of ['searchIndex-0qAMnupHeozD.json','searchIndex-H9w7vk1c7EBR.json']) {
+    replacements.set(runtimeBase+name,'/assets/'+name);
+  }
+  replacements.set('https://unpkg.com/lenis@1.3.23/dist/lenis.css','/assets/lenis.css');
+  for (const [key,value] of Object.entries(mappings)) {
+    if (key && key !== value) replacements.set(key, module ? literal(value) : xml(value));
+  }
+  const pattern = new RegExp([...replacements.keys()].sort((a,b)=>b.length-a.length).map(escapeRegex).join('|'),'g');
+  let output = raw.replace(pattern, key => replacements.get(key));
+  if (module && output.includes('/*PROJECT_TEXT*/{}')) {
+    const projectText = JSON.stringify(projectTextMappings(p.projects)).replaceAll('<','\\u003c');
+    output = output.replace('/*PROJECT_TEXT*/{}', () => projectText);
+  }
+  if (module) output = output.replaceAll('location:`Asia/Jakarta`','location:`'+literal(p.timeZone)+'`');
+  if (!module) output = output.replace(/<script[^>]*src="https:\/\/events\.framer\.com[^"]*"[^>]*><\/script>/g,'').replace('<head>','<head><script src="/forms.js"></script>');
+  return output;
+}
+
+async function saveForm(req,res) {
+  let body = '';
+  for await (const part of req) {
+    body += part;
+    if (Buffer.byteLength(body)>20000) {res.writeHead(413).end(); return;}
+  }
+  const data = JSON.parse(body);
+  if (!['contact','newsletter','waitlist'].includes(data.kind) || typeof data.fields !== 'object' || !data.fields || !Object.values(data.fields).every(v=>typeof v==='string') || !Object.values(data.fields).some(v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))) {
+    res.writeHead(400).end(); return;
+  }
+  await mkdir('private',{recursive:true});
+  await appendFile('private/submissions.jsonl', JSON.stringify({time:new Date().toISOString(),...data})+'\n');
+  res.writeHead(204).end();
+}
+
+http.createServer(async (req,res)=>{
+  try {
+    const route = decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/\/$/,'');
+    if (route.includes('..') || route.includes('\\')) {res.writeHead(400).end(); return;}
+    if (req.method==='POST' && route==='/api/forms') {await saveForm(req,res); return;}
+    if (!['GET','HEAD'].includes(req.method)) {res.writeHead(405).end(); return;}
+    if (route.startsWith('/assets/') || route==='/forms.js') {
+      const file = route.slice(1);
+      const info = await stat(file);
+      if (!info.isFile()) {res.writeHead(404).end(); return;}
+      const ranges = new URL(req.url,'http://localhost').searchParams.get('range');
+      if (file.startsWith('assets/cms/') && ranges !== null) {
+        const bytes = await readFile(file);
+        const parts = [];
+        let total = 0;
+        for (const range of ranges.split(',')) {
+          const match = /^(\d+)-(\d+)$/.exec(range);
+          if (!match) {res.writeHead(416).end(); return;}
+          const start = Number(match[1]), end = Number(match[2]);
+          total += end-start+1;
+          if (start>end || end>=bytes.length || total>bytes.length) {res.writeHead(416).end(); return;}
+          parts.push(bytes.subarray(start,end+1));
+        }
+        res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':total});
+        res.end(req.method==='HEAD' ? undefined : Buffer.concat(parts));
+        return;
+      }
+      const headers = {'Content-Type':mime[path.extname(file)] || 'application/octet-stream','Accept-Ranges':'bytes'};
+      let start = 0;
+      let end = info.size - 1;
+      if (req.headers.range) {
+        const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+        if (!match || (!match[1] && !match[2])) {res.writeHead(416).end(); return;}
+        start = match[1] ? Number(match[1]) : Math.max(0,info.size-Number(match[2]));
+        end = match[1] && match[2] ? Math.min(Number(match[2]),end) : end;
+        if (start>end) {res.writeHead(416,{'Content-Range':'bytes */'+info.size}).end(); return;}
+        headers['Content-Range'] = 'bytes '+start+'-'+end+'/'+info.size;
+      }
+      res.writeHead(req.headers.range ? 206 : 200,{...headers,'Content-Length':end-start+1});
+      if (req.method==='HEAD' || !info.size) res.end(); else createReadStream(file,{start,end}).pipe(res);
+      return;
+    }
+    const module = /^\/runtime\/[\w.-]+\.mjs$/.test(route);
+    const file = module ? route.slice(1) : route ? 'pages'+route+'.html' : 'template-index.html';
+    let status = route==='/404' ? 404 : 200;
+    let content;
+    try { content = await render(file,module); }
+    catch(error) {
+      if(error.code!=='ENOENT') throw error;
+      status=404; content = module ? '' : await render('pages/404.html',false);
+    }
+    res.writeHead(status,{'Content-Type':module?'text/javascript; charset=utf-8':'text/html; charset=utf-8'});
+    res.end(req.method==='HEAD' ? undefined : content);
+  } catch(error) {
+    res.writeHead(error.code==='ENOENT'?404:error instanceof SyntaxError?400:500).end();
+    console.error(error.message);
+  }
+}).listen(Number(process.env.PORT || 4173),'127.0.0.1',()=>console.log('Portfolio ready on http://localhost:'+(process.env.PORT || 4173)));
+

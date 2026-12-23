@@ -1,0 +1,36 @@
+{
+  "studio": "Naresh Kumawat",
+  "email": "nareshkmt112006@gmail.com",
+  "phone": "+919928636276",
+  "phoneLabel": "+91 99286 36276",
+  "portrait": "/assets/naresh.png",
+  "social": {
+    "GitHub": "https://github.com/Nareshkumawat-star",
+    "LinkedIn": "https://linkedin.com/in/nareshkumawat06",
+    "LeetCode": "https://leetcode.com/nareshkumawat",
+    "CodeChef": "https://www.codechef.com/users/nareshkumawat"
+  },
+  "projects": {
+    "hivemind-ai": {
+      "name": "Hivemind AI",
+      "summary": "I built a platform where specialized AI agents search the web, retrieve documents and turn their findings into PDFs and slide decks.",
+      "details": "LangGraph coordinates agents across Gemini, Groq and OpenRouter. The agents use Tavily for web searches and Qdrant for retrieval. Node.js microservices handle the backend with MongoDB, Redis, Docker and AWS S3.",
+      "stack": "LangGraph, LangChain, Qdrant, Node.js",
+      "website": "https://github.com/Nareshkumawat-star/Hivemind-ai"
+    },
+    "contestpulse": {
+      "name": "ContestPulse",
+      "summary": "I built a live dashboard that brings upcoming programming contests from multiple platforms into one searchable schedule.",
+      "details": "The dashboard pulls contest listings from REST APIs. Programmers can search and filter the schedule on a phone or desktop without switching between contest sites.",
+      "stack": "Next.js, TypeScript, Tailwind CSS, REST APIs",
+      "website": "https://github.com/Nareshkumawat-star/contestpulse"
+    },
+    "smartassist": {
+      "name": "SmartAssist",
+      "summary": "I built an AI support assistant that businesses can embed on their websites with a script.",
+      "details": "The assistant uses Scalekit to authenticate users and passes conversation context to AI APIs so replies address the customer’s specific question.",
+      "stack": "Next.js, Scalekit, AI APIs",
+      "website": "https://github.com/Nareshkumawat-star/Supportassistant"
+    }
+  }
+}

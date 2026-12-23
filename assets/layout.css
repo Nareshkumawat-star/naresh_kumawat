@@ -1,0 +1,141 @@
+/* Keep the Framer slider variants aligned to one description per slide. */
+.framer-dIArv .framer-fkodsw { gap:0; height:56px }
+.framer-dIArv .framer-fkodsw .framer-x6rwv5 { height:100%; min-height:100%; align-items:flex-start }
+.framer-LAihq .framer-nrymqv, .framer-ojRz4 .framer-mqxjjs {
+  flex-direction:column;align-items:flex-start;gap:24px
+}
+.framer-LAihq .framer-jdz43l, .framer-ojRz4 .framer-1rw41zr {
+  position:relative;inset:auto;order:-1
+}
+.framer-LAihq .framer-xegdk2, .framer-ojRz4 .framer-1aji5nn {
+  flex:none;width:100%;max-width:100%
+}
+.framer-ojRz4 .framer-mqxjjs h2 { font-size:min(8vw,104px)!important;letter-spacing:-.035em!important }
+.framer-ojRz4 .framer-1mcs9jm h2 {font-size:min(13vw,104px)!important}
+.framer-LAihq .framer-vhmnju-container {height:54px}
+.framer-LAihq .framer-f619q0 {gap:24px;max-width:530px}
+.framer-vhmnju-container li > div {height:44px!important;width:52px!important;filter:none!important}
+.framer-vhmnju-container img, .framer-xvvol0 img, .framer-xxxncz img,.framer-1wwjjdk img {object-fit:contain!important}
+img[src^="/assets/stack0"] {filter:invert(1)}
+.framer-r012tx .framer-xvvol0 {width:108px;height:64px;background:white}
+.framer-xvvol0 img {padding:7px;box-sizing:border-box}
+.framer-xvvol0:has(img[src^="/assets/deloitte"]) {background:#050505}
+.framer-xxxncz img,.framer-1wwjjdk img {padding:18%;box-sizing:border-box}
+.framer-bjq5jd img,.framer-194t6dd img {object-position:48% 65%!important}
+.framer-fWQRn .framer-1c5166x,.framer-194t6dd,.framer-bjq5jd,
+#__framer-badge-container,.__framer-badge,.framer-jq0ndk,
+a[href$="/blog"],a[href^="/blog/"],div[class$="-container"]:has(> div > a[href$="/blog"]) {display:none!important}
+@media(max-width:809px){
+ .framer-vhmnju-container li > div {width:38px!important;height:34px!important}
+ .framer-r012tx .framer-xvvol0 {width:82px;height:54px}
+ .framer-LAihq .framer-f619q0 {gap:12px}
+}
+.framer-lt85s6 > :first-child,.framer-72j0cc { display:none!important }
+.framer-10b889t p {font-size:36px!important}
+.framer-fWQRn video {display:none!important}
+
+/* Hide only the floating template buttons, leaving the footer links intact. */
+.framer-128qmod-container, .framer-OLt8u[data-framer-name="Buy"] {display:none!important}
+
+
+/* Fit "Built with" on one line while preserving Framer's animated words. */
+.framer-LAihq .framer-rawwrt, footer .framer-7s55sj {
+  font-size:56px;
+  width:4.25em; max-width:4.25em; flex:none;
+}
+.framer-LAihq .framer-rawwrt h1, footer .framer-7s55sj h3 {
+  font-size:inherit!important; line-height:1!important;
+  letter-spacing:-.05em!important; font-weight:600!important;
+  text-align:right!important; word-break:normal; overflow-wrap:normal;
+}
+.framer-LAihq .framer-rawwrt h1 {white-space:normal!important}
+footer .framer-7s55sj h3 {
+  white-space:pre!important;
+  background:linear-gradient(#462017 50%,#0a0a0a 50%);
+  background-clip:text; -webkit-text-fill-color:transparent;
+}
+@media(max-width:809px) {
+  .framer-LAihq .framer-rawwrt, footer .framer-7s55sj {
+    font-size:min(11vw,40px);
+  }
+  .framer-LAihq .framer-rawwrt {left:auto;right:16px}
+}
+
+/* Name each icon inside its original moving track. */
+.framer-LAihq .framer-f619q0 {max-width:720px}
+.framer-vhmnju-container .framer-1qztalp {--label:"Next.js"}
+.framer-vhmnju-container .framer-f24g21 {--label:"React"}
+.framer-vhmnju-container .framer-14c7zjq {--label:"Node.js"}
+.framer-vhmnju-container .framer-1ra6jgc {--label:"Python"}
+.framer-vhmnju-container .framer-16wn46g {--label:"C++"}
+.framer-vhmnju-container li > div {
+  --size:28px;
+  display:flex;align-items:center;gap:10px;width:max-content!important;
+}
+.framer-vhmnju-container li > div > div[data-framer-background-image-wrapper] {
+  position:relative!important;width:var(--size);height:var(--size);flex:none;
+}
+.framer-vhmnju-container li > div::after {
+  content:var(--label);font:600 20px/1.2 Geist,sans-serif;
+  color:#cacaca;letter-spacing:-.04em;white-space:nowrap;
+}
+@media(max-width:809px) {
+  .framer-vhmnju-container li > div {--size:24px;gap:7px}
+  .framer-vhmnju-container li > div::after {font-size:16px}
+}
+
+/* Keep the sticky hero inside the visible viewport as browser bars change. */
+main .framer-1v28xg2, .framer-LAihq section.framer-1v28xg2 {
+  box-sizing:border-box;
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),clamp(12px,3dvh,24px));
+}
+.framer-1v28xg2 .framer-134t04x {gap:clamp(12px,6dvh,72px)}
+.framer-1v28xg2 .framer-rawwrt {
+  top:clamp(90px,21dvh,150px);
+  font-size:min(56px,8dvh);
+}
+@media(max-width:1199px) {
+  .framer-LAihq .framer-1v28xg2 :is(.framer-134t04x,.framer-1whmhg) {
+    gap:clamp(8px,3dvh,32px);
+  }
+}
+@media(max-width:809px) {
+  .framer-LAihq section.framer-1v28xg2 {padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+  .framer-1v28xg2 .framer-rawwrt {
+    top:clamp(134px,19dvh,160px);
+    font-size:min(11vw,6dvh,40px);
+  }
+  .framer-1v28xg2 .framer-1352ir2 p {font-size:min(5.4vw,3.8dvh,22px)!important}
+}
+@media(max-height:540px) {
+  .framer-LAihq section.framer-1v28xg2 {padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+  .framer-LAihq .framer-1v28xg2 .framer-1whmhg {
+    flex-direction:row;align-items:flex-end;gap:12px;
+  }
+  .framer-LAihq .framer-1v28xg2 .framer-134t04x {flex:1 1 0;min-width:0;gap:6px}
+  .framer-LAihq .framer-1v28xg2 .framer-hid1pa {flex:0 0 36%;max-width:300px}
+  .framer-LAihq .framer-1v28xg2 .framer-1352ir2 {max-width:100%}
+  .framer-1v28xg2 .framer-1352ir2 p {font-size:clamp(14px,4.6dvh,22px)!important}
+  .framer-LAihq .framer-1v28xg2 .framer-vhmnju-container {height:36px}
+  .framer-LAihq .framer-1v28xg2 .framer-rawwrt {top:82px;font-size:min(7dvh,36px)}
+}
+@media(max-width:540px) and (max-height:540px) {
+  .framer-LAihq .framer-1v28xg2 .framer-rawwrt {top:124px;font-size:5.5dvh}
+  .framer-LAihq .framer-1v28xg2 .framer-1whmhg {flex-direction:column;gap:4px}
+  .framer-LAihq .framer-1v28xg2 :is(.framer-134t04x,.framer-hid1pa) {flex:none;width:100%;max-width:none}
+}
+
+/* Framer's second color span carries its own desktop text preset. */
+.framer-1v28xg2 .framer-rawwrt h1 span,
+.framer-1v28xg2 .framer-1352ir2 p span {
+  font-size:inherit!important;
+  line-height:inherit!important;
+  letter-spacing:inherit!important;
+}
+html:has(.framer-1v28xg2),body:has(.framer-1v28xg2) {overflow-x:clip}
+@media(max-height:540px) and (min-width:541px){
+  .framer-LAihq section.framer-1v28xg2 {padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+}
