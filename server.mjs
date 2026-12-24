@@ -168,8 +168,8 @@ export default async function handler(req,res){
     res.writeHead(status, headers);
     res.end(req.method==='HEAD' ? undefined : content);
   } catch(error) {
-    if (!res.headersSent) res.writeHead(error.code==='ENOENT'?404:error instanceof SyntaxError?400:500);
-    res.end();
+    if (!res.headersSent) res.writeHead(error.code==='ENOENT'?404:error instanceof SyntaxError?400:500, {'Content-Type':'text/plain; charset=utf-8'});
+    res.end(req.method === 'HEAD' ? undefined : (error.code === 'ENOENT' ? `Not found (${error.path || ''}) rootDir=${rootDir} cwd=${process.cwd()} here=${here}` : 'Server error'));
     console.error(error);
   }
 }
