@@ -91,7 +91,8 @@ async function saveForm(req,res) {
 
 export default async function handler(req,res){
   try {
-    const route = decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/\/$/,'');
+    let route = decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/\/$/,'');
+    if (route === '/api/index') route = '';
     if (route.includes('..') || route.includes('\\')) {res.writeHead(400).end(); return;}
     if (req.method==='POST' && route==='/api/forms') {await saveForm(req,res); return;}
     if (!['GET','HEAD'].includes(req.method)) {res.writeHead(405).end(); return;}
