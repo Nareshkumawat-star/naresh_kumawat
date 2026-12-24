@@ -1,8 +1,11 @@
 {
   "version": 2,
   "functions": {
+    "server.mjs": {
+      "includeFiles": "**/*"
+    },
     "api/**": {
-      "includeFiles": "**"
+      "includeFiles": "**/*"
     }
   },
   "rewrites": [
