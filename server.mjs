@@ -259,7 +259,7 @@ export default async function handler(req,res){
       status=404; content = module ? '' : await render('pages/404.html',false,'/404');
     }
     const headers = {'Content-Type':module?'text/javascript; charset=utf-8':'text/html; charset=utf-8'};
-    if (module) headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+    if (module) headers['Cache-Control'] = 'public, max-age=0, must-revalidate';
     res.writeHead(status, headers);
     res.end(req.method==='HEAD' ? undefined : content);
   } catch(error) {
