@@ -8,9 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { projectTextMappings } from './project-content.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = [here, path.resolve(here, '..'), process.cwd()].find(dir =>
-  existsSync(path.join(dir, 'portfolio.json'))
-) || here;
+const rootDir = [
+  here,
+  path.resolve(here, '..'),
+  process.cwd(),
+  process.env.LAMBDA_TASK_ROOT
+].filter(Boolean).find(dir => existsSync(path.join(dir, 'portfolio.json'))) || here;
 const fromRoot = file => path.join(rootDir, file);
 let mediaPromise;
 const getMedia = () => (mediaPromise ??= readFile(fromRoot('assets/portfolio-media.json'), 'utf8').then(JSON.parse));
