@@ -15,8 +15,16 @@ const rootDir = [
   process.env.LAMBDA_TASK_ROOT
 ].filter(Boolean).find(dir => existsSync(path.join(dir, 'portfolio.json'))) || here;
 const fromRoot = file => path.join(rootDir, file);
-let mediaPromise;
+let mediaPromise, configPromise, manifestPromise;
 const getMedia = () => (mediaPromise ??= readFile(fromRoot('assets/portfolio-media.json'), 'utf8').then(JSON.parse));
+const getConfig = () => {
+  if (process.env.VERCEL) return (configPromise ??= readFile(fromRoot('portfolio.json'), 'utf8').then(JSON.parse));
+  return readFile(fromRoot('portfolio.json'), 'utf8').then(JSON.parse);
+};
+const getManifest = () => {
+  if (process.env.VERCEL) return (manifestPromise ??= readFile(fromRoot('assets/manifest.json'), 'utf8').then(JSON.parse).catch(() => ({})));
+  return readFile(fromRoot('assets/manifest.json'), 'utf8').then(JSON.parse).catch(() => ({}));
+};
 const runtimeBase = 'https://framerusercontent.com/sites/1hchhNnX2dT5MQl5SgwDTZ/';
 const templateHeroVideo = 'https://framerusercontent.com/assets/Qc6dhglAiYjaI04EEF5RsqHBU.mp4';
 const mime = { '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.avif':'image/avif', '.svg':'image/svg+xml', '.gif':'image/gif', '.mp4':'video/mp4', '.webm':'video/webm', '.woff2':'font/woff2', '.woff':'font/woff', '.css':'text/css', '.js':'text/javascript', '.json':'application/json' };
@@ -26,8 +34,7 @@ const literal = value => JSON.stringify(value).slice(1,-1).replaceAll('`','\\`')
 
 async function render(file, module, route = '') {
   const [raw, config, manifest] = await Promise.all([
-    readFile(fromRoot(file), 'utf8'), readFile(fromRoot('portfolio.json'),'utf8').then(JSON.parse),
-    readFile(fromRoot('assets/manifest.json'),'utf8').then(JSON.parse).catch(() => ({}))
+    readFile(fromRoot(file), 'utf8'), getConfig(), getManifest()
   ]);
   const p = config;
   const mappings = {
@@ -56,6 +63,11 @@ async function render(file, module, route = '') {
       replacements.set('<video src="'+templateHeroVideo+'"', '<video poster="'+xml(p.heroPoster)+'" src="'+xml(p.heroVideo)+'"');
     }
   }
+  if (!module) {
+    replacements.set('preload="none" muted playsinline', 'preload="auto" muted playsinline');
+  } else {
+    replacements.set('preload:L.current?`auto`:k&&!v?`metadata`:j!==`on-mount`&&!me?`none`:`metadata`', 'preload:`auto`');
+  }
   replacements.set(runtimeBase,'/runtime/');
   for (const name of ['searchIndex-0qAMnupHeozD.json','searchIndex-H9w7vk1c7EBR.json']) {
     replacements.set(runtimeBase+name,'/assets/'+name);
@@ -72,7 +84,15 @@ async function render(file, module, route = '') {
   }
   if (module) output = output.replaceAll('location:`Asia/Jakarta`','location:`'+literal(p.timeZone)+'`');
   if (!module) output = output.replace(/<script[^>]*src="https:\/\/events\.framer\.com[^"]*"[^>]*><\/script>/g,'').replace('<head>','<head><script src="/forms.js"></script>');
-  if (!module) output = applySeo(output.replace("</head>", '<link rel="stylesheet" href="/assets/layout.css"></head>'), route, p);
+  if (!module) {
+    const heroHints = [
+      p.heroPoster && (route === ''
+        ? `<link rel="preload" as="image" href="${xml(p.heroPoster)}" fetchpriority="high">`
+        : `<link rel="prefetch" as="image" href="${xml(p.heroPoster)}">`),
+      p.heroVideo && `<link rel="prefetch" as="video" href="${xml(p.heroVideo)}" type="video/mp4">`
+    ].filter(Boolean).join('');
+    output = applySeo(output.replace("</head>", heroHints + '<link rel="stylesheet" href="/assets/layout.css"></head>'), route, p);
+  }
   return output;
 }
 
@@ -139,7 +159,9 @@ export default async function handler(req,res){
         res.end(req.method==='HEAD' ? undefined : Buffer.concat(parts));
         return;
       }
-      const headers = {'Content-Type':mime[path.extname(file)] || 'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'public, max-age=86400'};
+      const isMutableAsset = file === 'assets/layout.css' || file === 'forms.js';
+      const cacheControl = isMutableAsset ? 'public, max-age=3600, stale-while-revalidate=86400' : 'public, max-age=604800, stale-while-revalidate=86400';
+      const headers = {'Content-Type':mime[path.extname(file)] || 'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':cacheControl};
       let start = 0;
       let end = info.size - 1;
       if (req.headers.range) {
@@ -165,7 +187,7 @@ export default async function handler(req,res){
       status=404; content = module ? '' : await render('pages/404.html',false,'/404');
     }
     const headers = {'Content-Type':module?'text/javascript; charset=utf-8':'text/html; charset=utf-8'};
-    if (module) headers['Cache-Control'] = 'public, max-age=86400';
+    if (module) headers['Cache-Control'] = 'public, max-age=31536000, immutable';
     res.writeHead(status, headers);
     res.end(req.method==='HEAD' ? undefined : content);
   } catch(error) {
