@@ -34,7 +34,7 @@ img[src^="/assets/stack0"] {filter:invert(1)}
 .framer-xvvol0:has(img[src^="/assets/deloitte"]) {background:#050505}
 .framer-xxxncz img,.framer-1wwjjdk img {padding:18%;box-sizing:border-box}
 .framer-bjq5jd img,.framer-194t6dd img {object-position:48% 65%!important}
-.framer-fWQRn .framer-1c5166x,.framer-194t6dd,.framer-bjq5jd,
+.framer-fWQRn .framer-1c5166x,.framer-fWQRn .framer-rnp4li,.framer-194t6dd,.framer-bjq5jd,
 #__framer-badge-container,.__framer-badge,.framer-jq0ndk,
 a[href$="/blog"],a[href^="/blog/"],div[class$="-container"]:has(> div > a[href$="/blog"]) {display:none!important}
 @media(max-width:809px){
