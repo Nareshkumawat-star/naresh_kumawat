@@ -42,7 +42,7 @@ a[href$="/blog"],a[href^="/blog/"],div[class$="-container"]:has(> div > a[href$=
  .framer-r012tx .framer-xvvol0 {width:82px;height:54px}
  .framer-LAihq .framer-f619q0 {gap:12px}
  .framer-10b889t p {font-size:clamp(24px,7vw,32px)!important}
- .framer-uzdw4a {column-count:1!important;text-indent:0!important}
+ .framer-uzdw4a {column-count:1!important;text-indent:clamp(28px,8vw,44px)!important}
 }
 .framer-lt85s6 > :first-child,.framer-72j0cc { display:none!important }
 .framer-10b889t p {font-size:36px!important}
