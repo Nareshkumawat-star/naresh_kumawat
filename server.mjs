@@ -120,11 +120,16 @@ export default async function handler(req,res){
     if (route.includes('..') || route.includes('\\')) {res.writeHead(400).end(); return;}
     if (req.method==='POST' && route==='/api/forms') {await saveForm(req,res); return;}
     if (!['GET','HEAD'].includes(req.method)) {res.writeHead(405).end(); return;}
-    if (route === '/sitemap.xml' || route === '/robots.txt') {
+    if (route === '/sitemap.xml' || route === '/robots.txt' || route === '/google79d252cc0823198e.html') {
       const staticFile = fromRoot(route.slice(1));
       const body = await readFile(staticFile, 'utf8');
+      const contentType = route.endsWith('.xml')
+        ? 'application/xml; charset=utf-8'
+        : route.endsWith('.html')
+          ? 'text/html; charset=utf-8'
+          : 'text/plain; charset=utf-8';
       res.writeHead(200, {
-        'Content-Type': route.endsWith('.xml') ? 'application/xml; charset=utf-8' : 'text/plain; charset=utf-8',
+        'Content-Type': contentType,
         'Cache-Control': 'public, max-age=3600'
       });
       res.end(req.method === 'HEAD' ? undefined : body);
