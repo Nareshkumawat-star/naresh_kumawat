@@ -1,6 +1,7 @@
 import { personalize } from './personalize.mjs';
 import { applySeo } from './seo.mjs';
 import http from 'node:http';
+import nodemailer from 'nodemailer';
 import { readFile, appendFile, mkdir, stat } from 'node:fs/promises';
 import { createReadStream, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -96,6 +97,70 @@ async function render(file, module, route = '') {
   return output;
 }
 
+const DEFAULT_CONTACT_EMAIL = 'nareshkmt112006@gmail.com';
+let mailTransporter;
+function getTransporter() {
+  const user = process.env.GMAIL_USER || process.env.SMTP_USER || DEFAULT_CONTACT_EMAIL;
+  const pass = process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS;
+  if (!pass) return null;
+  if (!mailTransporter) {
+    if (process.env.SMTP_HOST) {
+      mailTransporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT || 465),
+        secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : Number(process.env.SMTP_PORT || 465) === 465,
+        auth: { user, pass }
+      });
+    } else {
+      mailTransporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user, pass }
+      });
+    }
+  }
+  return { transporter: mailTransporter, user };
+}
+
+async function sendFormEmail(data, time) {
+  const config = getTransporter();
+  if (!config) {
+    console.warn('Form email skipped: set GMAIL_APP_PASSWORD (or SMTP_PASS) to send emails via Nodemailer.');
+    return false;
+  }
+  const to = process.env.CONTACT_EMAIL || DEFAULT_CONTACT_EMAIL;
+  const entries = Object.entries(data.fields).filter(([, v]) => v.trim().length > 0);
+  const replyTo = Object.values(data.fields).find(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+  const senderName = data.fields.name || data.fields.Name || data.fields.fullName || '';
+  const labels = {
+    contact: senderName ? `New Contact Message from ${senderName}` : 'New Contact Message',
+    waitlist: 'New Waitlist Signup',
+    newsletter: 'New Newsletter Subscription'
+  };
+  const subject = `${labels[data.kind]} — Portfolio`;
+  const text = [
+    labels[data.kind],
+    `Time: ${time}`,
+    '',
+    ...entries.map(([k, v]) => `${k}: ${v}`)
+  ].join('\n');
+  const html = [
+    `<h2 style="margin:0 0 12px">${xml(labels[data.kind])}</h2>`,
+    `<p style="color:#666;font-size:13px;margin:0 0 16px">${xml(time)}</p>`,
+    '<table cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-family:sans-serif;font-size:14px">',
+    ...entries.map(([k, v]) => `<tr><td style="font-weight:bold;vertical-align:top;border-bottom:1px solid #eee">${xml(k)}</td><td style="white-space:pre-wrap;border-bottom:1px solid #eee">${xml(v)}</td></tr>`),
+    '</table>'
+  ].join('');
+  await config.transporter.sendMail({
+    from: `"Portfolio Contact" <${config.user}>`,
+    to,
+    replyTo,
+    subject,
+    text,
+    html
+  });
+  return true;
+}
+
 async function saveForm(req,res) {
   let body = '';
   for await (const part of req) {
@@ -106,9 +171,11 @@ async function saveForm(req,res) {
   if (!['contact','newsletter','waitlist'].includes(data.kind) || typeof data.fields !== 'object' || !data.fields || !Object.values(data.fields).every(v=>typeof v==='string') || !Object.values(data.fields).some(v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))) {
     res.writeHead(400).end(); return;
   }
+  const time = new Date().toISOString();
   const dir = process.env.VERCEL ? '/tmp' : fromRoot('private');
   await mkdir(dir,{recursive:true});
-  await appendFile(path.join(dir,'submissions.jsonl'), JSON.stringify({time:new Date().toISOString(),...data})+'\n');
+  await appendFile(path.join(dir,'submissions.jsonl'), JSON.stringify({time,...data})+'\n');
+  await sendFormEmail(data, time);
   res.writeHead(204).end();
 }
 

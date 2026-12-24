@@ -1,5 +1,11 @@
 {
   "name": "nakula-portfolio",
   "private": true,
-  "scripts": { "dev": "node server.mjs", "start": "node server.mjs" }
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^11.1.0"
+  }
 }
