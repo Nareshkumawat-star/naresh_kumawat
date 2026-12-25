@@ -202,3 +202,61 @@ html,body {overflow-x:clip;max-width:100%}
     font-size:clamp(30px,10.5vw,60px)!important;
   }
 }
+
+/* Fix About section text overlap and add clear spacing between headings and paragraphs. */
+.framer-LAihq .framer-87mhgl {
+  gap:32px!important;
+}
+.framer-LAihq .framer-nrymqv {
+  gap:20px!important;
+}
+.framer-LAihq .framer-xegdk2 h2,
+.framer-jpUqa h1,
+.framer-jpUqa h2,
+.framer-jpUqa h3 {
+  line-height:1.15!important;
+}
+.framer-LAihq .framer-87mhgl p,
+.framer-jpUqa .framer-s4bgwg p,
+.framer-jpUqa .framer-5mgaia p,
+.framer-jpUqa .framer-hgjfvl p {
+  line-height:1.6!important;
+}
+.framer-jpUqa .framer-1bewmp4 {
+  gap:24px!important;
+  overflow:visible!important;
+}
+.framer-jpUqa .framer-1ryxfti,
+.framer-jpUqa .framer-r9bdjv {
+  height:auto!important;
+  min-height:0!important;
+  padding:48px 0!important;
+  overflow:visible!important;
+}
+.framer-jpUqa .framer-u5gvzh,
+.framer-jpUqa .framer-1606n1i,
+.framer-jpUqa .framer-kr7s88,
+.framer-jpUqa .framer-zpsm83 {
+  gap:32px!important;
+  align-items:flex-start!important;
+  overflow:visible!important;
+}
+.framer-jpUqa .framer-1epeo2a,
+.framer-jpUqa .framer-1i88t07 {
+  gap:16px!important;
+  overflow:visible!important;
+}
+@media(max-width:1199px){
+  .framer-jpUqa .framer-1epeo2a,
+  .framer-jpUqa .framer-1i88t07 {
+    max-width:100%!important;
+    width:100%!important;
+  }
+}
+@media(max-width:809px){
+  .framer-jpUqa .framer-1m6e3zd,
+  .framer-jpUqa .framer-n8p4aj {
+    height:auto!important;
+    min-height:80px!important;
+  }
+}
