@@ -26,6 +26,8 @@ function getPageMeta(route, config) {
       ogType: 'article',
       ogImage: DEFAULT_OG_IMAGE,
       ogAlt: `${project.name} — Naresh Kumawat Portfolio`,
+      project,
+      canonicalRoute: route,
       breadcrumbs: [
         { name: 'Home', item: `${baseUrl}/` },
         { name: 'Works', item: `${baseUrl}/works` },
@@ -34,7 +36,7 @@ function getPageMeta(route, config) {
     };
   }
 
-  const pages = {
+    const pages = {
     '': {
       title: 'Naresh Kumawat | Full Stack & Software Developer Portfolio | JNU',
       description:
@@ -43,6 +45,7 @@ function getPageMeta(route, config) {
       robots: 'index, follow, max-image-preview:large',
       ogType: 'website',
       profilePage: true,
+      faqPage: true,
       breadcrumbs: [{ name: 'Home', item: `${baseUrl}/` }]
     },
     '/about': {
@@ -77,6 +80,7 @@ function getPageMeta(route, config) {
       canonical: `${baseUrl}/contact`,
       robots: 'index, follow, max-image-preview:large',
       ogType: 'website',
+      faqPage: true,
       breadcrumbs: [
         { name: 'Home', item: `${baseUrl}/` },
         { name: 'Contact', item: `${baseUrl}/contact` }
@@ -218,6 +222,62 @@ function buildJsonLd(meta, config) {
       isPartOf: { '@id': websiteId },
       mainEntity: { '@id': personId }
     });
+  }
+
+  if (meta.project) {
+    const p = meta.project;
+    const isGitHubRepo = typeof p.website === 'string' && p.website.startsWith('https://github.com/');
+    graph.push({
+      '@type': isGitHubRepo ? 'SoftwareSourceCode' : 'CreativeWork',
+      '@id': `${meta.canonical}#work`,
+      name: p.name,
+      headline: p.summary,
+      description: p.description,
+      url: meta.canonical,
+      author: { '@id': personId },
+      ...(isGitHubRepo ? { codeRepository: p.website } : {})
+    });
+  }
+
+  if (meta.faqPage) {
+    const ov = config.contentOverrides || {};
+    const faqPairs = [
+      [
+        'What’s your typical process for a new project?',
+        'We start with a discovery phase to understand your goals, audience, and competitors. From there, we move into strategy, design, and development—keeping you in the loop at every stage. Each service has its own milestones, but collaboration is constant throughout.'
+      ],
+      [
+        'How long does a project usually take?',
+        'It depends on the scope. A simple website or branding project can take 2 to 3 weeks. Larger projects with multiple pages, motion, or strategy may take 4 to 6 weeks. We’ll always set a clear timeline before we begin.'
+      ],
+      [
+        'Do you offer packages or custom quotes?',
+        'Both. We have a few starter packages to keep things simple, but we also offer custom quotes for projects with unique needs. Just tell us what you\'re planning — we’ll work around it.'
+      ],
+      [
+        'What’s included in a branding package?',
+        'Our branding package covers the essentials: logo design, color palette, font pairing, and a mini style guide. We can also include social templates or creative direction if needed.'
+      ],
+      [
+        'Can you work with our existing dev or marketing team?',
+        'Yes, absolutely. We’re happy to collaborate with your team — whether it\'s development, content, or marketing. Clear communication and teamwork always lead to better results.'
+      ]
+    ].map(([qKey, aKey]) => [ov[qKey], ov[aKey]]).filter(([q, a]) => q && a);
+
+    if (faqPairs.length) {
+      graph.push({
+        '@type': 'FAQPage',
+        '@id': `${meta.canonical}#faq`,
+        mainEntity: faqPairs.map(([question, answer]) => ({
+          '@type': 'Question',
+          name: question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: answer
+          }
+        }))
+      });
+    }
   }
 
   if (meta.breadcrumbs?.length) {

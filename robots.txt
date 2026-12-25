@@ -3,4 +3,14 @@ Allow: /
 Disallow: /api/
 Disallow: /private/
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /private/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /private/
+
 Sitemap: https://naresh-kumawat.runs-on.dev/sitemap.xml
