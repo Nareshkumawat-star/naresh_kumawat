@@ -216,6 +216,12 @@ html,body {overflow-x:clip;max-width:100%}
 .framer-jpUqa h3 {
   line-height:1.15!important;
 }
+.framer-jpUqa .framer-kr7s88 h2,
+.framer-jpUqa .framer-zpsm83 h2,
+.framer-jpUqa .framer-u5gvzh h2,
+.framer-jpUqa .framer-1606n1i h2 {
+  font-size:clamp(36px,5.5vw,84px)!important;
+}
 .framer-LAihq .framer-87mhgl p,
 .framer-jpUqa .framer-s4bgwg p,
 .framer-jpUqa .framer-5mgaia p,
@@ -237,21 +243,24 @@ html,body {overflow-x:clip;max-width:100%}
 .framer-jpUqa .framer-1606n1i,
 .framer-jpUqa .framer-kr7s88,
 .framer-jpUqa .framer-zpsm83 {
-  gap:32px!important;
+  flex-direction:column!important;
+  gap:28px!important;
   align-items:flex-start!important;
   overflow:visible!important;
 }
 .framer-jpUqa .framer-1epeo2a,
 .framer-jpUqa .framer-1i88t07 {
+  flex:none!important;
+  width:100%!important;
+  max-width:100%!important;
   gap:16px!important;
   overflow:visible!important;
 }
-@media(max-width:1199px){
-  .framer-jpUqa .framer-1epeo2a,
-  .framer-jpUqa .framer-1i88t07 {
-    max-width:100%!important;
-    width:100%!important;
-  }
+.framer-jpUqa .framer-5mgaia,
+.framer-jpUqa .framer-hgjfvl {
+  flex:none!important;
+  width:100%!important;
+  max-width:680px!important;
 }
 @media(max-width:809px){
   .framer-jpUqa .framer-1m6e3zd,
