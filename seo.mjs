@@ -36,9 +36,9 @@ function getPageMeta(route, config) {
 
   const pages = {
     '': {
-      title: 'Naresh Kumawat | Developer Portfolio | JNU',
+      title: 'Naresh Kumawat | Full Stack & Software Developer Portfolio | JNU',
       description:
-        'Portfolio of Naresh Kumawat, a B.Tech Computer Science student at Jawaharlal Nehru University (JNU), New Delhi, Backend Developer at CosmoDeX, Full-Stack Developer, and Open-Source Contributor.',
+        'Naresh Kumawat Portfolio — Software & Full Stack Developer, B.Tech CSE student at JNU New Delhi, Backend Developer at CosmoDeX, and Open Source Contributor.',
       canonical: `${baseUrl}/`,
       robots: 'index, follow, max-image-preview:large',
       ogType: 'website',
@@ -148,8 +148,12 @@ function buildJsonLd(meta, config) {
     image: `${baseUrl}/assets/naresh.png`,
     email: config.email ? `mailto:${config.email}` : undefined,
     jobTitle: 'Backend & Full-Stack Developer',
+    hasOccupation: {
+      '@type': 'Occupation',
+      name: 'Software & Full-Stack Developer'
+    },
     description:
-      'B.Tech Computer Science and Engineering student at Jawaharlal Nehru University (JNU), New Delhi, Backend Developer at CosmoDeX, and Open-Source Contributor.',
+      'Naresh Kumawat is a B.Tech Computer Science and Engineering student at Jawaharlal Nehru University (JNU), New Delhi, Backend Developer at CosmoDeX, and Open-Source Contributor.',
     worksFor: {
       '@type': 'Organization',
       name: 'CosmoDeX'
@@ -295,21 +299,33 @@ export function applySeo(html, route, config) {
 
   out = out.replace('</head>', `${headTags.join('')}\n</head>`);
 
-  // Ensure homepage H1 includes Naresh Kumawat for crawlers without altering visual layout.
-  if (route === '') {
-    out = out.replace(
-      /(<h1 [^>]*data-styles-preset="Qexay1Q8Q"[^>]*>[\s\S]*?)(<\/h1>)/i,
-      '$1<span class="sr-only"> — Naresh Kumawat, Software &amp; Full-Stack Developer, JNU</span>$2'
-    );
-  }
+  const altBySrc = [
+    ['/assets/work-0.svg', 'Hivemind AI multi-agent AI platform by Naresh Kumawat'],
+    ['/assets/work-1.svg', 'ContestPulse competitive programming tracker by Naresh Kumawat'],
+    ['/assets/work-2.svg', 'SmartAssist AI support assistant by Naresh Kumawat'],
+    ['/assets/work-3.svg', 'GirlScript Summer of Code open-source contributions by Naresh Kumawat'],
+    ['/assets/work-4.svg', 'Google Arcade Cohort 2 cloud labs by Naresh Kumawat'],
+    ['/assets/naresh-dark.svg', 'Naresh Kumawat wordmark logo'],
+    ['/assets/naresh-light.svg', 'Naresh Kumawat light wordmark logo'],
+    ['/assets/naresh.png', 'Naresh Kumawat — Software and Full Stack Developer'],
+    ['/assets/algo.webp', 'AlgoUniversity Graph Theory Programming Camp certificate'],
+    ['/assets/deloitte.svg', 'Deloitte Australia Data Analytics Job Simulation'],
+    ['/assets/chef.svg', 'CodeChef competitive programming profile'],
+    ['/assets/stack', 'Software engineering technology stack icon'],
+    ['/assets/tech', 'Developer tool icon']
+  ];
 
-  // Add descriptive alt text to empty-alt images and lazy-load non-critical images.
+  // Add contextual descriptive alt text to empty-alt images and lazy-load non-critical images.
   out = out.replace(/<img\b([^>]*)>/gi, (tag, attrs) => {
     let updated = attrs;
+    const src = attrs.match(/\bsrc=["']([^"']+)["']/i)?.[1] || '';
+    const matchedAlt =
+      altBySrc.find(([prefix]) => src.includes(prefix))?.[1] ||
+      'Naresh Kumawat software developer portfolio';
     if (!/\balt=/i.test(updated)) {
-      updated += ' alt="Naresh Kumawat developer portfolio visual"';
+      updated += ` alt="${matchedAlt}"`;
     } else if (/\balt=""/i.test(updated)) {
-      updated = updated.replace(/\balt=""/i, 'alt="Naresh Kumawat developer portfolio visual"');
+      updated = updated.replace(/\balt=""/i, `alt="${matchedAlt}"`);
     }
     if (!/\bloading=/i.test(updated) && !/fetchpriority=["']high["']/i.test(updated)) {
       updated += ' loading="lazy"';
