@@ -269,3 +269,6 @@ html,body {overflow-x:clip;max-width:100%}
     min-height:80px!important;
   }
 }
+
+/* These cards are coding profiles, not subscription plans. */
+.framer-sxxy6r, .framer-gyevfp {display:none!important}

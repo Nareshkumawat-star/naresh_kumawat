@@ -3,7 +3,8 @@
   "seo": {
     "siteUrl": "https://naresh-kumawat.runs-on.dev",
     "googleSiteVerification": "",
-    "ga4MeasurementId": ""
+    "ga4MeasurementId": "",
+    "indexNowKey": "e1e4e92bb137d944da2a9b90fe4a6cf0"
   },
   "email": "nareshkmt112006@gmail.com",
   "phone": "+919928636276",
@@ -200,7 +201,14 @@
     "https://framerusercontent.com/images/6ZzUQObban53fljReJnmpE7Gw.jpg": "/assets/work-4.svg",
     "https://framerusercontent.com/images/4kB2pomCvhW08Az7pOHWxC4pR1k.jpg": "/assets/work-3.svg",
     "2★": "2 Star",
-    "Beyond Visuals. Built with Vision.": "Beyond\nVisuals.\nBuilt with\nVision."
+    "Beyond Visuals. Built with Vision.": "Beyond\nVisuals.\nBuilt with\nVision.",
+    "We build brands, websites, and digital experiences with intention, clarity and care.": "I build full-stack software and AI tools as a CSE student at JNU.",
+    "We build brands, websites, and digital experiences with intention, clarity, and care.": "I build full-stack software and AI tools as a CSE student at JNU.",
+    "We combines years of web design and branding expertise to craft meaningful, story-driven experiences.": "I study computer science at JNU and build full-stack software and AI applications.",
+    "300+ Reviews on Clutch": "Competitive programming on CodeChef",
+    "43% lower bounce rate": "Embeddable JavaScript integration",
+    "2x longer time on product pages": "Context-aware support replies",
+    "1.8x increase in add-to-cart actions in the first month": "Authentication with Scalekit"
   },
   "lightWordmark": "/assets/naresh-light.svg",
   "heroVideo": "/assets/amber-eye.mp4",
@@ -236,21 +244,21 @@
     },
     "bima": {
       "name": "ContestPulse",
-      "summary": "Competitive programming contest tracker dashboard",
-      "description": "ContestPulse is a live web dashboard built by Naresh Kumawat with Next.js that aggregates upcoming competitive programming contests from multiple platforms into one searchable schedule.",
+      "summary": "Competitive programming contest tracker desktop widget",
+      "description": "ContestPulse is an Electron desktop widget for tracking competitive programming contests and countdowns across multiple platforms.",
       "website": "https://github.com/Nareshkumawat-star/contestpulse",
-      "challenge": "Competitive programmers track upcoming rounds across several platforms manually, making it easy to miss schedule changes.",
-      "solution": "The Next.js application fetches contest schedules from REST APIs and provides responsive search and filtering across desktop and mobile devices.",
-      "result": "Programmers can browse, search, and filter upcoming coding contests in a single unified dashboard.",
+      "challenge": "Competitive programmers need an easy way to follow upcoming rounds across multiple sites without constantly opening browser tabs.",
+      "solution": "The Electron application aggregates contest schedules from platform APIs and presents them in a compact desktop widget with countdowns and reminders.",
+      "result": "The desktop widget brings contest listings and countdowns into one interface, with support for Windows packaging.",
       "metadata": [
         "Contests",
-        "Next.js",
+        "Electron",
         "API",
         "Contest listings",
         "Live",
-        "Contest updates",
+        "Countdowns",
         "UI",
-        "Search and filters"
+        "Desktop widget"
       ]
     },
     "mandala": {

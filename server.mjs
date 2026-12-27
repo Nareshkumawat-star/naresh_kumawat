@@ -1,4 +1,5 @@
 import { personalize } from './personalize.mjs';
+import { repairSnapshot } from './content-fixes.mjs';
 import { applySeo } from './seo.mjs';
 import http from 'node:http';
 import nodemailer from 'nodemailer';
@@ -80,12 +81,15 @@ async function render(file, module, route = '') {
   const pattern = new RegExp([...replacements.keys()].sort((a,b)=>b.length-a.length).map(escapeRegex).join('|'),'g');
   let output = personalize(raw,p,module,file).replace(pattern, key => replacements.get(key));
   if (module && output.includes('/*PROJECT_TEXT*/{}')) {
-    const projectText = JSON.stringify(projectTextMappings(p.projects)).replaceAll('<','\\u003c');
+    const metricKeys = ['43% lower bounce rate','2x longer time on product pages','1.8x increase in add-to-cart actions in the first month'];
+    const metricOverrides = Object.fromEntries(metricKeys.filter(key => p.contentOverrides?.[key]).map(key => [key,p.contentOverrides[key]]));
+    const projectText = JSON.stringify({...projectTextMappings(p.projects),...metricOverrides}).replaceAll('<','\\u003c');
     output = output.replace('/*PROJECT_TEXT*/{}', () => projectText);
   }
   if (module) output = output.replaceAll('location:`Asia/Jakarta`','location:`'+literal(p.timeZone)+'`');
   if (!module) output = output.replace(/<script[^>]*src="https:\/\/events\.framer\.com[^"]*"[^>]*><\/script>/g,'').replace('<head>','<head><script src="/forms.js"></script>');
   if (!module) {
+    output = repairSnapshot(output, p, route);
     const heroHints = [
       p.heroPoster && (route === ''
         ? `<link rel="preload" as="image" href="${xml(p.heroPoster)}" fetchpriority="high">`
@@ -187,6 +191,16 @@ export default async function handler(req,res){
     if (route.includes('..') || route.includes('\\')) {res.writeHead(400).end(); return;}
     if (req.method==='POST' && route==='/api/forms') {await saveForm(req,res); return;}
     if (!['GET','HEAD'].includes(req.method)) {res.writeHead(405).end(); return;}
+    // Serve only the configured public verification key, never arbitrary root files.
+    if (/^\/[a-f0-9]{32}\.txt$/.test(route)) {
+      const config = await getConfig();
+      if (route === `/${config.seo?.indexNowKey}.txt`) {
+        const body = await readFile(fromRoot(route.slice(1)), 'utf8');
+        res.writeHead(200, {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=3600'});
+        res.end(req.method === 'HEAD' ? undefined : body);
+        return;
+      }
+    }
     if (route === '/sitemap.xml' || route === '/robots.txt' || route === '/google79d252cc0823198e.html') {
       const staticFile = fromRoot(route.slice(1));
       const body = await readFile(staticFile, 'utf8');

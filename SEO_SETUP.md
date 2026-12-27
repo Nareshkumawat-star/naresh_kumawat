@@ -77,3 +77,9 @@ GA4 is disabled by default so no placeholder tracking ID is loaded.
 3. Submit `https://naresh-kumawat.runs-on.dev/sitemap.xml` and request indexing for the homepage and project pages.
 4. Optionally add your `GA4_MEASUREMENT_ID` if you want visitor analytics.
 5. Test social link previews using LinkedIn Post Inspector and WhatsApp/OpenGraph debuggers.
+
+## IndexNow (Bing discovery without Webmaster Tools registration)
+
+The public verification key in `portfolio.json` maps to a root text file served by `server.mjs`. After deploying a new revision, run `npm run indexnow -- / /works/arjuna` with the exact public paths that actually changed, were added, or were removed. The script first checks the key file on the live site. It only accepts the configured HTTPS origin and does not send private URLs. Do not submit unchanged URLs on a timer. HTTP 200 or 202 acknowledges the notification, not indexing or AI citations.
+
+For this content revision, the updated public pages are `/`, `/about`, `/works`, `/works/arjuna`, `/works/bima`, `/works/mandala`, `/works/batavia`, `/works/blockhaus`, and `/contact`. Verify the live revision before submitting them. Google Search Console verification stays independent; retain the existing verification file and settings. Bing Webmaster Tools dashboard metrics remain unavailable until registration succeeds.

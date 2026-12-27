@@ -1,9 +1,12 @@
 // Text overrides are injected by the portfolio server before this module loads.
 const projectOverrides = /*PROJECT_TEXT*/{};
 const projectSourceText = Object.keys(projectOverrides).sort((a, b) => b.length - a.length);
+const normalizeProjectText = text => text.replace(/\s+/g, ' ').trim();
+const normalizedProjectOverrides = new Map(projectSourceText.map(key => [normalizeProjectText(key),projectOverrides[key]]));
 function projectText(value) {
     if (typeof value !== 'string' || !projectSourceText.length) return value;
     if (Object.hasOwn(projectOverrides, value)) return projectOverrides[value];
+    if (normalizedProjectOverrides.has(normalizeProjectText(value))) return normalizedProjectOverrides.get(normalizeProjectText(value));
     let output = '', cursor = 0;
     while (cursor < value.length) {
         const match = projectSourceText.find(key => value.startsWith(key, cursor));
@@ -22,8 +25,8 @@ function projectRichText(value) {
     const textContent = node => node[0] === 5 ? node[1] : node.slice(3).filter(Array.isArray).map(textContent).join('');
     function update(node) {
         if (node[0] === 5) node[1] = projectText(node[1]);
-        else if (node[1] === 'p' && Object.hasOwn(projectOverrides, textContent(node))) {
-            node.splice(3, node.length - 3, [5, projectOverrides[textContent(node)]]);
+        else if (node[1] === 'p' && normalizedProjectOverrides.has(normalizeProjectText(textContent(node)))) {
+            node.splice(3, node.length - 3, [5, normalizedProjectOverrides.get(normalizeProjectText(textContent(node)))]);
         } else {
             node.filter(Array.isArray).forEach(update);
         }

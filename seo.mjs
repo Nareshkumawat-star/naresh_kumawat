@@ -162,7 +162,7 @@ function buildJsonLd(meta, config) {
       '@type': 'Organization',
       name: 'CosmoDeX'
     },
-    alumniOf: {
+    affiliation: {
       '@type': 'CollegeOrUniversity',
       name: 'Jawaharlal Nehru University (JNU)',
       address: {
@@ -226,7 +226,7 @@ function buildJsonLd(meta, config) {
 
   if (meta.project) {
     const p = meta.project;
-    const isGitHubRepo = typeof p.website === 'string' && p.website.startsWith('https://github.com/');
+    const isGitHubRepo = typeof p.website === 'string' && /^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(p.website);
     graph.push({
       '@type': isGitHubRepo ? 'SoftwareSourceCode' : 'CreativeWork',
       '@id': `${meta.canonical}#work`,
