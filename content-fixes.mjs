@@ -9,6 +9,8 @@ const normalize = text => text.replace(/<[^>]*>/g, '').replace(/&(#x[0-9a-f]+|#\
 // Snapshots split animated headings and descriptions into many spans. Match the
 // actual text instead of trying to replace a substring across those tags.
 function replaceText(body, replacement) {
+  const wordReveal = body.match(/<span style="(display:inline-block;margin-right:0\.25em;[^"]+)"[^>]*>/);
+  if (wordReveal) return replacement.split(' ').map(word=>`<span style="${wordReveal[1]}">${escapeHtml(word)}</span>`).join(' ');
   const animation = body.match(/<span style="(display:inline-block;opacity:[^"]+)"[^>]*>/);
   if (animation) {
     const style = animation[1];
@@ -39,6 +41,9 @@ export function repairSnapshot(html, config, route) {
     if (/<(?:a|button|img|svg)\b/i.test(body)) return original;
     const current = normalize(body);
     let value = lookup.get(current);
+    if (tag === 'h2' && current.replace(/\s+/g,'') === 'Wecombinesyearsofwebdesignandbrandingexpertisetocraftmeaningful,story-drivenexperiences.') {
+      value = 'I study computer science at JNU and build full-stack software and AI applications.';
+    }
     // Each project snapshot has the same stable heading, animated lead paragraph
     // and three case-study text slots; populate from the selected project record.
     if (project && tag === 'h1' && open.includes('framer-styles-preset-17mjxdb')) {

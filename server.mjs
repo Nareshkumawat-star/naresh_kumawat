@@ -96,7 +96,7 @@ async function render(file, module, route = '') {
         : `<link rel="prefetch" as="image" href="${xml(p.heroPoster)}">`),
       p.heroVideo && `<link rel="prefetch" as="video" href="${xml(p.heroVideo)}" type="video/mp4">`
     ].filter(Boolean).join('');
-    output = applySeo(output.replace("</head>", heroHints + '<link rel="stylesheet" href="/assets/layout.css"></head>'), route, p);
+    output = applySeo(output.replace("</head>", heroHints + '<link rel="stylesheet" href="/assets/layout.css?v=20261227-aeo"></head>'), route, p);
   }
   return output;
 }

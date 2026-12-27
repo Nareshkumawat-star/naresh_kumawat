@@ -26,8 +26,10 @@ for (const [slug,project] of Object.entries(config.projects)) {
 test('Homepage has accurate content and one identity graph',async()=>{
   const {status,body}=await request('/'); assert.equal(status,200);
   const content=['h1','h2','h3','p'].flatMap(tag=>elements(body,tag)).join(' ');
-  for(const bad of ['300+ Reviews on Clutch','With a decade of expertise','We combines years of web design','PRICING']) assert.ok(!content.includes(bad),bad);
+  for(const bad of ['300+ Reviews on Clutch','With a decade of expertise','We combines years of web design','Wecombinesyearsofwebdesign','PRICING']) assert.ok(!content.includes(bad),bad);
   assert.ok(content.includes('CODING PROFILES'));
+  assert.ok(content.includes('I study computer science at JNU and build full-stack software and AI applications.'));
+  assert.ok(body.includes('/assets/layout.css?v=20261227-aeo'));
   const person=graph(body).filter(x=>x['@type']==='Person');assert.equal(person.length,1);assert.ok(person[0].sameAs.includes(config.social.instagram));assert.equal(person[0].affiliation.name,'Jawaharlal Nehru University (JNU)');assert.ok(!person[0].alumniOf);
   assert.ok(!body.includes('aria-label="5999"'));assert.ok(!body.includes('aria-label="8999"'));
   assert.equal(graph(body).find(x=>x['@type']==='FAQPage').mainEntity.length,5);
