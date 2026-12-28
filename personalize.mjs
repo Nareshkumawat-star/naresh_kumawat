@@ -39,14 +39,22 @@ export function personalize(raw, config, module, file) {
     .replaceAll('ENgppQJfc:4999','ENgppQJfc:800').replaceAll('ENgppQJfc:7999','ENgppQJfc:800')
 }
 
+const detailsCache = new WeakMap();
+const serviceLabelsJson = JSON.stringify(services);
+
 // Reuse the eight text slots in the existing project detail layout.
 function projectDetails(source, projects) {
   if (!source.includes('cbIS0hMD8:xe=')) return source;
   source = source.replace('type:N.String,value:e.readString()', 'type:N.String,value:(s=>Object.hasOwn(serviceLabels,s)?serviceLabels[s]:s)(e.readString())');
-  source = 'const serviceLabels='+JSON.stringify(services)+';\n'+source;
-  const values = Object.fromEntries(Object.values(projects).map(p => [p.name,p.metadata]));
+  source = 'const serviceLabels='+serviceLabelsJson+';\n'+source;
+  let valuesJson = projects && typeof projects === 'object' ? detailsCache.get(projects) : null;
+  if (!valuesJson) {
+    const values = Object.fromEntries(Object.values(projects).map(p => [p.name,p.metadata]));
+    valuesJson = JSON.stringify(values);
+    if (projects && typeof projects === 'object') detailsCache.set(projects, valuesJson);
+  }
   const slots = ['xe','Se','Ne','Pe','Fe','Le','Re','ze'];
-  return source.replace('...Be}=Oi(e),Ve=', '...Be}=Oi(e),details='+JSON.stringify(values)+'[j],Ve=')
+  return source.replace('...Be}=Oi(e),Ve=', '...Be}=Oi(e),details='+valuesJson+'[j],Ve=')
     .replace(/text:(xe|Se|Ne|Pe|Fe|Le|Re|ze),verticalAlignment/g,
       (_,id) => 'text:details?.['+slots.indexOf(id)+']??'+id+',verticalAlignment');
 }

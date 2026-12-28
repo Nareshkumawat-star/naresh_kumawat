@@ -27,17 +27,19 @@ const getManifest = () => {
   if (process.env.VERCEL) return (manifestPromise ??= readFile(fromRoot('assets/manifest.json'), 'utf8').then(JSON.parse).catch(() => ({})));
   return readFile(fromRoot('assets/manifest.json'), 'utf8').then(JSON.parse).catch(() => ({}));
 };
-const runtimeBase = 'https://framerusercontent.com/sites/1hchhNnX2dT5MQl5SgwDTZ/';
-const templateHeroVideo = 'https://framerusercontent.com/assets/Qc6dhglAiYjaI04EEF5RsqHBU.mp4';
-const mime = { '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.avif':'image/avif', '.svg':'image/svg+xml', '.gif':'image/gif', '.mp4':'video/mp4', '.webm':'video/webm', '.woff2':'font/woff2', '.woff':'font/woff', '.css':'text/css', '.js':'text/javascript', '.json':'application/json' };
-const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const xml = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const literal = value => JSON.stringify(value).slice(1,-1).replaceAll('`','\\`').replaceAll('${','\\${').replaceAll('<','\\u003c');
+const matcherCache = new WeakMap();
+const renderCache = new Map();
+const staticCache = new Map();
 
-async function render(file, module, route = '') {
-  const [raw, config, manifest] = await Promise.all([
-    readFile(fromRoot(file), 'utf8'), getConfig(), getManifest()
-  ]);
+function getMatcher(config, manifest, module) {
+  let pair = matcherCache.get(config);
+  if (!pair) {
+    pair = { html: null, module: null };
+    matcherCache.set(config, pair);
+  }
+  const slot = module ? 'module' : 'html';
+  if (pair[slot]) return pair[slot];
+
   const p = config;
   const mappings = {
     'hello@nakula.com':p.email, '+12345678':p.phone, '+12 345678':p.phoneLabel,
@@ -79,6 +81,24 @@ async function render(file, module, route = '') {
     if (key && key !== value) replacements.set(module ? key : xml(key), module ? literal(value) : xml(value));
   }
   const pattern = new RegExp([...replacements.keys()].sort((a,b)=>b.length-a.length).map(escapeRegex).join('|'),'g');
+  pair[slot] = { replacements, pattern };
+  return pair[slot];
+}
+const runtimeBase = 'https://framerusercontent.com/sites/1hchhNnX2dT5MQl5SgwDTZ/';
+const templateHeroVideo = 'https://framerusercontent.com/assets/Qc6dhglAiYjaI04EEF5RsqHBU.mp4';
+const mime = { '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.avif':'image/avif', '.svg':'image/svg+xml', '.gif':'image/gif', '.mp4':'video/mp4', '.webm':'video/webm', '.woff2':'font/woff2', '.woff':'font/woff', '.css':'text/css', '.js':'text/javascript', '.json':'application/json' };
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const xml = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const literal = value => JSON.stringify(value).slice(1,-1).replaceAll('`','\\`').replaceAll('${','\\${').replaceAll('<','\\u003c');
+
+async function render(file, module, route = '') {
+  const cacheKey = process.env.VERCEL ? `${file}\0${module ? 1 : 0}\0${route}` : null;
+  if (cacheKey && renderCache.has(cacheKey)) return renderCache.get(cacheKey);
+  const [raw, config, manifest] = await Promise.all([
+    readFile(fromRoot(file), 'utf8'), getConfig(), getManifest()
+  ]);
+  const p = config;
+  const { replacements, pattern } = getMatcher(config, manifest, module);
   let output = personalize(raw,p,module,file).replace(pattern, key => replacements.get(key));
   if (module && output.includes('/*PROJECT_TEXT*/{}')) {
     const metricKeys = ['43% lower bounce rate','2x longer time on product pages','1.8x increase in add-to-cart actions in the first month'];
@@ -98,6 +118,7 @@ async function render(file, module, route = '') {
     ].filter(Boolean).join('');
     output = applySeo(output.replace("</head>", heroHints + '<link rel="stylesheet" href="/assets/layout.css?v=20261227-aeo"></head>'), route, p);
   }
+  if (cacheKey) renderCache.set(cacheKey, output);
   return output;
 }
 
@@ -202,8 +223,10 @@ export default async function handler(req,res){
       }
     }
     if (route === '/sitemap.xml' || route === '/robots.txt' || route === '/google79d252cc0823198e.html') {
-      const staticFile = fromRoot(route.slice(1));
-      const body = await readFile(staticFile, 'utf8');
+      const body = process.env.VERCEL && staticCache.has(route)
+        ? staticCache.get(route)
+        : await readFile(fromRoot(route.slice(1)), 'utf8');
+      if (process.env.VERCEL && !staticCache.has(route)) staticCache.set(route, body);
       const contentType = route.endsWith('.xml')
         ? 'application/xml; charset=utf-8'
         : route.endsWith('.html')
@@ -217,7 +240,10 @@ export default async function handler(req,res){
       return;
     }
     if (route === '/favicon.ico') {
-      const icon = await readFile(fromRoot('assets/naresh-dark.svg'));
+      const icon = process.env.VERCEL && staticCache.has(route)
+        ? staticCache.get(route)
+        : await readFile(fromRoot('assets/naresh-dark.svg'));
+      if (process.env.VERCEL && !staticCache.has(route)) staticCache.set(route, icon);
       res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' });
       res.end(req.method === 'HEAD' ? undefined : icon);
       return;

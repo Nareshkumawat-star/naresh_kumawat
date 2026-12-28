@@ -1,4 +1,5 @@
 private/
+.fast/
 node_modules/
 .env
 .env.local

@@ -133,6 +133,9 @@ function getPageMeta(route, config) {
   };
 }
 
+const baseGraphCache = new WeakMap();
+const faqCache = new WeakMap();
+
 /**
  * Build Schema.org JSON-LD graph for Person, WebSite, optional ProfilePage, and BreadcrumbList.
  */
@@ -140,77 +143,84 @@ function buildJsonLd(meta, config) {
   const baseUrl = (config.seo?.siteUrl || SITE_URL).replace(/\/$/, '');
   const personId = `${baseUrl}/#person`;
   const websiteId = `${baseUrl}/#website`;
-  const sameAs = Object.values(config.social || {}).filter(
-    url => typeof url === 'string' && url.startsWith('https://')
-  );
 
-  const person = {
-    '@type': 'Person',
-    '@id': personId,
-    name: config.studio || 'Naresh Kumawat',
-    url: `${baseUrl}/`,
-    image: `${baseUrl}/assets/naresh.png`,
-    email: config.email ? `mailto:${config.email}` : undefined,
-    jobTitle: 'Backend & Full-Stack Developer',
-    hasOccupation: {
-      '@type': 'Occupation',
-      name: 'Software & Full-Stack Developer'
-    },
-    description:
-      'Naresh Kumawat is a B.Tech Computer Science and Engineering student at Jawaharlal Nehru University (JNU), New Delhi, Backend Developer at CosmoDeX, and Open-Source Contributor.',
-    worksFor: {
-      '@type': 'Organization',
-      name: 'CosmoDeX'
-    },
-    affiliation: {
-      '@type': 'CollegeOrUniversity',
-      name: 'Jawaharlal Nehru University (JNU)',
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'New Delhi',
-        addressCountry: 'IN'
-      }
-    },
-    homeLocation: {
-      '@type': 'Place',
-      name: 'Jaipur, Rajasthan, India'
-    },
-    knowsAbout: [
-      'Software Development',
-      'Full-Stack Development',
-      'Open Source',
-      'C++',
-      'Python',
-      'JavaScript',
-      'TypeScript',
-      'React',
-      'Next.js',
-      'Node.js',
-      'Express',
-      'Django',
-      'FastAPI',
-      'MongoDB',
-      'MySQL',
-      'LangChain',
-      'LangGraph',
-      'Docker',
-      'Google Cloud',
-      'Amazon S3'
-    ],
-    sameAs
-  };
+  let baseNodes = baseGraphCache.get(config);
+  if (!baseNodes) {
+    const sameAs = Object.values(config.social || {}).filter(
+      url => typeof url === 'string' && url.startsWith('https://')
+    );
 
-  const website = {
-    '@type': 'WebSite',
-    '@id': websiteId,
-    url: `${baseUrl}/`,
-    name: 'Naresh Kumawat Portfolio',
-    description: meta.description,
-    author: { '@id': personId },
-    inLanguage: 'en-IN'
-  };
+    const person = {
+      '@type': 'Person',
+      '@id': personId,
+      name: config.studio || 'Naresh Kumawat',
+      url: `${baseUrl}/`,
+      image: `${baseUrl}/assets/naresh.png`,
+      email: config.email ? `mailto:${config.email}` : undefined,
+      jobTitle: 'Backend & Full-Stack Developer',
+      hasOccupation: {
+        '@type': 'Occupation',
+        name: 'Software & Full-Stack Developer'
+      },
+      description:
+        'Naresh Kumawat is a B.Tech Computer Science and Engineering student at Jawaharlal Nehru University (JNU), New Delhi, Backend Developer at CosmoDeX, and Open-Source Contributor.',
+      worksFor: {
+        '@type': 'Organization',
+        name: 'CosmoDeX'
+      },
+      affiliation: {
+        '@type': 'CollegeOrUniversity',
+        name: 'Jawaharlal Nehru University (JNU)',
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'New Delhi',
+          addressCountry: 'IN'
+        }
+      },
+      homeLocation: {
+        '@type': 'Place',
+        name: 'Jaipur, Rajasthan, India'
+      },
+      knowsAbout: [
+        'Software Development',
+        'Full-Stack Development',
+        'Open Source',
+        'C++',
+        'Python',
+        'JavaScript',
+        'TypeScript',
+        'React',
+        'Next.js',
+        'Node.js',
+        'Express',
+        'Django',
+        'FastAPI',
+        'MongoDB',
+        'MySQL',
+        'LangChain',
+        'LangGraph',
+        'Docker',
+        'Google Cloud',
+        'Amazon S3'
+      ],
+      sameAs
+    };
 
-  const graph = [person, website];
+    const website = {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      url: `${baseUrl}/`,
+      name: 'Naresh Kumawat Portfolio',
+      description: meta.description,
+      author: { '@id': personId },
+      inLanguage: 'en-IN'
+    };
+
+    baseNodes = [person, website];
+    baseGraphCache.set(config, baseNodes);
+  }
+
+  const graph = [...baseNodes];
 
   if (meta.profilePage) {
     graph.push({
@@ -308,8 +318,12 @@ export function applySeo(html, route, config) {
   ).trim();
   const ga4Id = (process.env.GA4_MEASUREMENT_ID || config.seo?.ga4MeasurementId || '').trim();
 
-  // Remove existing template title, description, robots, canonical, og:*, twitter:*, and remote icons.
-  let out = html
+  // Strip duplicate SEO/meta tags only within <head> instead of scanning the entire HTML document.
+  const headEnd = html.indexOf('</head>');
+  const headSlice = headEnd !== -1 ? html.slice(0, headEnd) : html;
+  const bodySlice = headEnd !== -1 ? html.slice(headEnd) : '';
+
+  let head = headSlice
     .replace(/<html([^>]*)>/i, (_, attrs) =>
       /\blang=/i.test(attrs) ? `<html${attrs}>` : `<html lang="en"${attrs}>`
     )
@@ -357,7 +371,7 @@ export function applySeo(html, route, config) {
     );
   }
 
-  out = out.replace('</head>', `${headTags.join('')}\n</head>`);
+  let out = `${head}${headTags.join('')}\n${bodySlice}`;
 
   const altBySrc = [
     ['/assets/work-0.svg', 'Hivemind AI multi-agent AI platform by Naresh Kumawat'],

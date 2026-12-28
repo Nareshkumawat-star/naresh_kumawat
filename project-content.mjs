@@ -47,7 +47,11 @@ const originalProjects = {
   }
 };
 
+const mappingsCache = new WeakMap();
+
 export function projectTextMappings(projects = {}) {
+  const cached = projects && typeof projects === 'object' ? mappingsCache.get(projects) : null;
+  if (cached) return cached;
   const mappings = {};
   for (const [slug, defaults] of Object.entries(originalProjects)) {
     for (const [field, original] of Object.entries(defaults)) {
@@ -60,5 +64,6 @@ export function projectTextMappings(projects = {}) {
       }
     }
   }
+  if (projects && typeof projects === 'object') mappingsCache.set(projects, mappings);
   return mappings;
 }
